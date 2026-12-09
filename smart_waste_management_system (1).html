@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoClean - Smart Waste Management System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        },
+                        teal: {
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        },
+                        dark: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .tab-active { border-bottom: 3px solid #10b981; color: #059669; font-weight: 600; }
+        .pulse-red { animation: pulseRed 1.5s infinite; }
+        @keyframes pulseRed {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Navigation Header -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-500 text-slate-900 p-2.5 rounded-xl font-bold flex items-center justify-center">
+                    <i class="fa-solid fa-recycle text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold tracking-tight text-white">Eco<span class="text-emerald-400">Clean</span></span>
+                    <span class="hidden sm:inline-block text-xs text-slate-400 ml-2 border-l border-slate-700 pl-2">Smart Urban Sanitation</span>
+                </div>
+            </div>
+
+            <!-- View Mode Switcher -->
+            <div class="flex items-center gap-3 bg-slate-800 p-1.5 rounded-xl border border-slate-700">
+                <button id="btn-citizen-mode" onclick="switchMode('citizen')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 bg-emerald-500 text-white shadow">
+                    <i class="fa-solid fa-user text-xs"></i> Citizen Portal
+                </button>
+                <button id="btn-admin-mode" onclick="switchMode('admin')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-shield-halved text-xs"></i> Operator Admin
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================== -->
+        <!-- CITIZEN VIEW PORTAL                        -->
+        <!-- ========================================== -->
+        <div id="citizen-view" class="space-y-6">
+            
+            <!-- Citizen Header Banner -->
+            <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-slate-800 rounded-2xl p-6 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="space-y-2 text-center md:text-left">
+                    <div class="inline-flex items-center gap-2 bg-emerald-500/20 px-3 py-1 rounded-full text-xs font-semibold text-emerald-200 border border-emerald-400/30">
+                        <i class="fa-solid fa-leaf"></i> Eco-Citizen Level 4
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold">Welcome back, Alex!</h1>
+                    <p class="text-emerald-100 text-sm max-w-xl">Track your recycling impact, request special pickups, and earn eco-credits for keeping Metro City clean.</p>
+                </div>
+                
+                <!-- Rewards Stats Quick Pill -->
+                <div class="flex items-center gap-4 bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 shrink-0">
+                    <div class="text-center px-2">
+                        <div class="text-2xl font-extrabold text-amber-300 flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-coins text-lg"></i> <span id="user-points">1,450</span>
+                        </div>
+                        <div class="text-xs text-slate-200">Eco-Points</div>
+                    </div>
+                    <div class="h-8 w-px bg-white/20"></div>
+                    <div class="text-center px-2">
+                        <div class="text-2xl font-extrabold text-emerald-300 flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-fire text-lg"></i> <span id="user-streak">12</span>
+                        </div>
+                        <div class="text-xs text-slate-200">Day Streak</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Citizen Navigation Tabs -->
+            <div class="flex border-b border-slate-200 overflow-x-auto gap-6 text-sm font-medium">
+                <button onclick="switchCitizenTab('schedule')" id="tab-schedule" class="pb-3 text-slate-500 hover:text-emerald-600 transition tab-active whitespace-nowrap flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-plus"></i> Pickup Requests
+                </button>
+                <button onclick="switchCitizenTab('report')" id="tab-report" class="pb-3 text-slate-500 hover:text-emerald-600 transition whitespace-nowrap flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Report an Issue
+                </button>
+                <button onclick="switchCitizenTab('rewards')" id="tab-rewards" class="pb-3 text-slate-500 hover:text-emerald-600 transition whitespace-nowrap flex items-center gap-2">
+                    <i class="fa-solid fa-award"></i> Eco-Rewards
+                </button>
+                <button onclick="switchCitizenTab('ai-assistant')" id="tab-ai-assistant" class="pb-3 text-slate-500 hover:text-emerald-600 transition whitespace-nowrap flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI Sorting Guide
+                </button>
+            </div>
+
+            <!-- TAB 1: SCHEDULE PICKUP -->
+            <div id="citizen-tab-schedule" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Schedule Form -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Schedule Waste Disposal Pickup</h2>
+                        <p class="text-xs text-slate-500">Book specialized collection services directly to your residence.</p>
+                    </div>
+
+                    <form id="schedule-pickup-form" onsubmit="handleScheduleSubmit(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Select Waste Category</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <label class="cursor-pointer border border-slate-200 p-3 rounded-xl hover:border-emerald-500 transition flex flex-col items-center text-center gap-2 group has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                                    <input type="radio" name="wasteType" value="Recyclables" class="sr-only" checked>
+                                    <i class="fa-solid fa-arrows-spin text-xl text-emerald-600"></i>
+                                    <span class="text-xs font-medium text-slate-800">Recyclables</span>
+                                </label>
+                                <label class="cursor-pointer border border-slate-200 p-3 rounded-xl hover:border-emerald-500 transition flex flex-col items-center text-center gap-2 group has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                                    <input type="radio" name="wasteType" value="Organic" class="sr-only">
+                                    <i class="fa-solid fa-seedling text-xl text-amber-600"></i>
+                                    <span class="text-xs font-medium text-slate-800">Organic</span>
+                                </label>
+                                <label class="cursor-pointer border border-slate-200 p-3 rounded-xl hover:border-emerald-500 transition flex flex-col items-center text-center gap-2 group has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                                    <input type="radio" name="wasteType" value="E-Waste" class="sr-only">
+                                    <i class="fa-solid fa-laptop text-xl text-blue-600"></i>
+                                    <span class="text-xs font-medium text-slate-800">E-Waste</span>
+                                </label>
+                                <label class="cursor-pointer border border-slate-200 p-3 rounded-xl hover:border-emerald-500 transition flex flex-col items-center text-center gap-2 group has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                                    <input type="radio" name="wasteType" value="Hazardous" class="sr-only">
+                                    <i class="fa-solid fa-biohazard text-xl text-red-500"></i>
+                                    <span class="text-xs font-medium text-slate-800">Hazardous</span>
+                                </label>
+                                <label class="cursor-pointer border border-slate-200 p-3 rounded-xl hover:border-emerald-500 transition flex flex-col items-center text-center gap-2 group has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                                    <input type="radio" name="wasteType" value="General Bulk" class="sr-only">
+                                    <i class="fa-solid fa-couch text-xl text-purple-600"></i>
+                                    <span class="text-xs font-medium text-slate-800">General Bulk</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Preferred Date</label>
+                                <input type="date" id="pickup-date" required class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Time Window</label>
+                                <select id="pickup-time" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option>08:00 AM - 11:00 AM</option>
+                                    <option>11:00 AM - 02:00 PM</option>
+                                    <option>02:00 PM - 05:00 PM</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Pickup Address</label>
+                            <input type="text" required value="742 Evergreen Terrace, Sector 4, Metro City" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Quantity Estimate & Instructions</label>
+                            <textarea placeholder="e.g. 2 bags of electronics, left near front porch gate." class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 h-20 resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 rounded-xl transition shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-check"></i> Confirm Pickup Booking (+50 Points)
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Active & Past Pickups List -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center justify-between">
+                            <span>Your Pickup Bookings</span>
+                            <span class="text-xs font-normal text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md">Live Sync</span>
+                        </h3>
+                        <div id="pickup-history-list" class="space-y-3 max-h-[380px] overflow-y-auto pr-1 custom-scrollbar">
+                            <!-- Dynamic pickup cards will be rendered here -->
+                        </div>
+                    </div>
+
+                    <div class="mt-6 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs text-slate-600 flex items-start gap-3">
+                        <i class="fa-solid fa-circle-info text-teal-600 text-base shrink-0 mt-0.5"></i>
+                        <p>Special waste pickups require sorting before driver arrival. Points are credited instantly once verified by truck crew.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: REPORT AN ISSUE -->
+            <div id="citizen-tab-report" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Report Sanitation Issue</h2>
+                        <p class="text-xs text-slate-500">Help sanitation teams identify overflowing bins or hazardous dumping spots.</p>
+                    </div>
+
+                    <form id="report-issue-form" onsubmit="handleReportSubmit(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Issue Type</label>
+                                <select id="issue-type" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="Overfilled Public Bin">Overfilled Public Bin</option>
+                                    <option value="Illegal Waste Dumping">Illegal Waste Dumping</option>
+                                    <option value="Damaged Smart Bin Sensor">Damaged Smart Bin Sensor</option>
+                                    <option value="Littered Public Park">Littered Public Park</option>
+                                    <option value="Hazardous Chemical Spill">Hazardous Chemical Spill</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Urgency Level</label>
+                                <select id="issue-severity" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="Low">Low - Normal Cleanup</option>
+                                    <option value="Medium" selected>Medium - Dispatch within 24h</option>
+                                    <option value="High">High - Critical Hazard / Overflow</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Map Pin Picker Simulation -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Select Location Pin (Click Map)</label>
+                            <div id="map-picker" onclick="handleMapClick(event)" class="relative h-48 bg-slate-200 rounded-xl overflow-hidden cursor-crosshair border border-slate-300 group">
+                                <div class="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:16px_16px] bg-slate-100"></div>
+                                <!-- Mock map roads -->
+                                <div class="absolute top-1/2 left-0 w-full h-4 bg-slate-300 -translate-y-1/2"></div>
+                                <div class="absolute top-0 left-1/3 w-4 h-full bg-slate-300"></div>
+                                <div class="absolute top-0 right-1/4 w-3 h-full bg-slate-300"></div>
+                                <div class="absolute bottom-6 left-6 bg-slate-800/80 text-white text-[10px] px-2 py-1 rounded backdrop-blur z-10">
+                                    Coordinates: <span id="pin-coords">Lat 37.774, Lng -122.419</span>
+                                </div>
+                                <!-- Clickable Interactive Pin Marker -->
+                                <div id="interactive-pin" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full text-red-600 text-3xl transition-all duration-150 drop-shadow-md">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <span class="absolute top-3 left-3 bg-white/90 text-slate-700 text-xs px-2.5 py-1 rounded-md font-medium shadow-sm">
+                                    <i class="fa-solid fa-hand-pointer text-emerald-600"></i> Click anywhere to relocate pin
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Mock Photo Upload -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Upload Issue Photo</label>
+                            <div class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-4 text-center cursor-pointer transition bg-slate-50 relative">
+                                <input type="file" accept="image/*" onchange="previewUploadedPhoto(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                <div id="photo-upload-placeholder" class="space-y-1">
+                                    <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400"></i>
+                                    <p class="text-xs text-slate-600 font-medium">Click or drag image to attach photo proof</p>
+                                    <p class="text-[10px] text-slate-400">JPG, PNG up to 10MB</p>
+                                </div>
+                                <div id="photo-preview-container" class="hidden flex items-center justify-center gap-3">
+                                    <img id="photo-preview-img" class="h-16 w-16 object-cover rounded-lg border border-slate-300">
+                                    <span class="text-xs text-emerald-600 font-medium"><i class="fa-solid fa-check"></i> Photo attached!</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Issue Details</label>
+                            <textarea id="issue-description" required placeholder="Describe the condition, bin number if visible, or access notes..." class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 h-20 resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-3 rounded-xl transition shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> Submit Ticket (+30 Eco Points)
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Info Sidebar -->
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 rounded-2xl shadow-md space-y-4">
+                        <div class="text-xs uppercase font-semibold tracking-wider text-emerald-400 flex items-center gap-2">
+                            <i class="fa-solid fa-bolt"></i> Fast Response SLA
+                        </div>
+                        <h3 class="text-lg font-bold">Smart Dispatch Protocol</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Reported issues automatically alert municipal fleet operators. Bins over 80% capacity or critical chemical spills are dynamically prioritized into driver routes.
+                        </p>
+                        <div class="pt-2">
+                            <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                <span>Average Fix Time</span>
+                                <span class="text-emerald-400 font-bold">2.4 Hours</span>
+                            </div>
+                            <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                                <div class="bg-emerald-400 h-full w-[85%]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: ECO REWARDS & STREAK TRACKER -->
+            <div id="citizen-tab-rewards" class="hidden space-y-6">
+                <!-- Rewards Stats Card -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                        <div class="p-3.5 bg-amber-100 text-amber-600 rounded-xl text-2xl">
+                            <i class="fa-solid fa-coins"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 font-medium uppercase">Available Balance</div>
+                            <div class="text-2xl font-black text-slate-900" id="rewards-card-points">1,450 pts</div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                        <div class="p-3.5 bg-emerald-100 text-emerald-600 rounded-xl text-2xl">
+                            <i class="fa-solid fa-leaf"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 font-medium uppercase">Lifetime Recycled</div>
+                            <div class="text-2xl font-black text-slate-900">184 kg</div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                        <div class="p-3.5 bg-teal-100 text-teal-600 rounded-xl text-2xl">
+                            <i class="fa-solid fa-ticket"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 font-medium uppercase">Vouchers Claimed</div>
+                            <div class="text-2xl font-black text-slate-900">8</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Redeemable Rewards Grid -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Redeem Eco-Points</h3>
+                        <p class="text-xs text-slate-500">Exchange points for eco-friendly merchant coupons or public transit passes.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Voucher Item 1 -->
+                        <div class="border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">Transit Pass</span>
+                                    <span class="text-xs font-bold text-slate-700">500 Points</span>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-sm">Metro 1-Day Unlimited Pass</h4>
+                                <p class="text-xs text-slate-500">Free 24-hour travel on all municipal subway and electric bus lines.</p>
+                            </div>
+                            <button onclick="redeemReward('Metro 1-Day Pass', 500)" class="mt-4 w-full bg-slate-900 hover:bg-emerald-600 text-white text-xs font-semibold py-2.5 rounded-lg transition">
+                                Redeem Voucher
+                            </button>
+                        </div>
+
+                        <!-- Voucher Item 2 -->
+                        <div class="border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded">Coffee Shop</span>
+                                    <span class="text-xs font-bold text-slate-700">300 Points</span>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-sm">Free Organic Coffee</h4>
+                                <p class="text-xs text-slate-500">Valid at any participating GreenBean Cafe partner location.</p>
+                            </div>
+                            <button onclick="redeemReward('Free Organic Coffee', 300)" class="mt-4 w-full bg-slate-900 hover:bg-emerald-600 text-white text-xs font-semibold py-2.5 rounded-lg transition">
+                                Redeem Voucher
+                            </button>
+                        </div>
+
+                        <!-- Voucher Item 3 -->
+                        <div class="border border-slate-200 rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded">Grocery Store</span>
+                                    <span class="text-xs font-bold text-slate-700">1,200 Points</span>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-sm">$15 Eco-Market Coupon</h4>
+                                <p class="text-xs text-slate-500">Discount voucher on organic grocery orders above $30.</p>
+                            </div>
+                            <button onclick="redeemReward('$15 Eco-Market Coupon', 1200)" class="mt-4 w-full bg-slate-900 hover:bg-emerald-600 text-white text-xs font-semibold py-2.5 rounded-lg transition">
+                                Redeem Voucher
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: AI SORTING ASSISTANT -->
+            <div id="citizen-tab-ai-assistant" class="hidden bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                <div class="max-w-2xl mx-auto text-center space-y-2">
+                    <div class="inline-flex p-3 bg-emerald-100 text-emerald-600 rounded-2xl text-2xl mb-1">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">AI Waste Sorting Assistant</h2>
+                    <p class="text-xs text-slate-500">Not sure which bin an item belongs in? Type any household waste item for immediate AI classification.</p>
+                </div>
+
+                <!-- Search Input Bar -->
+                <div class="max-w-xl mx-auto relative">
+                    <input type="text" id="ai-search-input" onkeyup="handleAISearch(event)" placeholder="Search items e.g., 'Greasy pizza box', 'AA battery', 'Milk carton'..." class="w-full bg-slate-50 border-2 border-slate-200 focus:border-emerald-500 rounded-xl pl-11 pr-24 py-3 text-sm focus:outline-none transition shadow-sm">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <button onclick="triggerAISearch()" class="absolute right-2 top-1/2 -translate-y-1/2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-lg font-medium transition">
+                        Ask AI
+                    </button>
+                </div>
+
+                <!-- Quick Prompt Suggestions -->
+                <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+                    <span class="text-slate-400 font-medium">Try searching:</span>
+                    <button onclick="fillAISearch('Greasy Pizza Box')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full transition">Pizza Box</button>
+                    <button onclick="fillAISearch('Lithium Ion Phone Battery')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full transition">Batteries</button>
+                    <button onclick="fillAISearch('Plastic Soda Bottle')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full transition">Plastic Bottles</button>
+                    <button onclick="fillAISearch('Broken Mirror Glass')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full transition">Mirror</button>
+                </div>
+
+                <!-- AI Recommendation Result Box -->
+                <div id="ai-result-card" class="max-w-2xl mx-auto bg-slate-50 border border-slate-200 rounded-2xl p-5 hidden transition-all">
+                    <div class="flex items-start gap-4">
+                        <div id="ai-result-icon-bg" class="p-3.5 rounded-xl text-white text-2xl shrink-0">
+                            <i id="ai-result-icon" class="fa-solid fa-trash"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span id="ai-result-category" class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-200 text-slate-700">Category</span>
+                                <span class="text-xs text-slate-400">• High Confidence AI Pick</span>
+                            </div>
+                            <h3 id="ai-result-title" class="text-base font-bold text-slate-900">Item Name</h3>
+                            <p id="ai-result-instruction" class="text-xs text-slate-600 leading-relaxed">Instructions text...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MUNICIPAL / OPERATOR ADMIN VIEW            -->
+        <!-- ========================================== -->
+        <div id="admin-view" class="hidden space-y-6">
+            
+            <!-- Operator Dashboard Header Stats -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <div class="text-xs text-slate-500 font-semibold uppercase">Active IoT Bins</div>
+                        <div class="text-2xl font-black text-slate-900 mt-1">128 Bins</div>
+                        <div class="text-[11px] text-emerald-600 font-medium mt-0.5"><i class="fa-solid fa-wifi"></i> All Telemetry Online</div>
+                    </div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl text-2xl">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <div class="text-xs text-slate-500 font-semibold uppercase">Overflow Alerts</div>
+                        <div class="text-2xl font-black text-red-600 mt-1" id="stat-critical-bins">2 Critical</div>
+                        <div class="text-[11px] text-red-500 font-medium mt-0.5"><i class="fa-solid fa-triangle-exclamation"></i> > 80% Capacity Limit</div>
+                    </div>
+                    <div class="p-3 bg-red-50 text-red-600 rounded-xl text-2xl">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <div class="text-xs text-slate-500 font-semibold uppercase">Active Fleet Route</div>
+                        <div class="text-2xl font-black text-slate-900 mt-1">4 Trucks</div>
+                        <div class="text-[11px] text-teal-600 font-medium mt-0.5"><i class="fa-solid fa-route"></i> Route Optimized</div>
+                    </div>
+                    <div class="p-3 bg-teal-50 text-teal-600 rounded-xl text-2xl">
+                        <i class="fa-solid fa-truck-pickup"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <div class="text-xs text-slate-500 font-semibold uppercase">Recycling Rate</div>
+                        <div class="text-2xl font-black text-slate-900 mt-1">68.4%</div>
+                        <div class="text-[11px] text-emerald-600 font-medium mt-0.5"><i class="fa-solid fa-arrow-up"></i> +4.2% vs Last Month</div>
+                    </div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl text-2xl">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Interactive Operator Section (Map Telemetry + Route AI) -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Live IoT Bin Monitoring Grid & Map Simulation -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-tower-cell text-emerald-600"></i> IoT Bin Telemetry Monitor
+                            </h2>
+                            <p class="text-xs text-slate-500">Real-time fill level sensors across municipal sectors.</p>
+                        </div>
+                        
+                        <!-- Filter Pills -->
+                        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg text-xs">
+                            <button onclick="filterBins('all')" id="bin-filter-all" class="px-2.5 py-1 rounded-md font-medium bg-white text-slate-800 shadow-sm">All</button>
+                            <button onclick="filterBins('critical')" id="bin-filter-critical" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">Critical (&gt;80%)</button>
+                            <button onclick="filterBins('warning')" id="bin-filter-warning" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">Warning (50-80%)</button>
+                        </div>
+                    </div>
+
+                    <!-- Grid of Live Bins -->
+                    <div id="bins-grid-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[360px] overflow-y-auto pr-1 custom-scrollbar">
+                        <!-- Dynamic Bin Cards injected via JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Dynamic Route Dispatcher AI Panel -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-route text-teal-600"></i> Dynamic Dispatch AI
+                            </h3>
+                            <span class="text-[10px] bg-teal-50 text-teal-700 px-2 py-0.5 rounded font-bold uppercase">v2.4 Engine</span>
+                        </div>
+
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Simulate dynamic collection truck routing. The AI prioritizes bins &gt;80% capacity to minimize fuel usage and eliminate overflow hazards.
+                        </p>
+
+                        <!-- Truck Driver Assignment Select -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Assign Driver / Unit</label>
+                            <select id="truck-driver-select" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option value="Unit #104 - Marcus Vance (Heavy Hauler)">Unit #104 - Marcus Vance (Truck)</option>
+                                <option value="Unit #208 - Sarah Jenkins (E-Truck)">Unit #208 - Sarah Jenkins (EV Truck)</option>
+                                <option value="Unit #301 - Rapid Response Van">Unit #301 - Rapid Response Van</option>
+                            </select>
+                        </div>
+
+                        <!-- Generated Dynamic Route Summary -->
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-500">Recommended Stops:</span>
+                                <span id="route-stops-count" class="font-bold text-slate-800">0 Bins</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-500">Estimated Fuel Saved:</span>
+                                <span class="font-bold text-emerald-600">~14.2 Liters</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-500">Est. Time to Complete:</span>
+                                <span class="font-bold text-slate-800">45 Mins</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <button onclick="runAIRouteOptimization()" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Calculate Optimal Route
+                        </button>
+                        <button onclick="dispatchCollectionTruck()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow">
+                            <i class="fa-solid fa-paper-plane"></i> Dispatch Fleet Unit Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Issue Management Queue & Analytics Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Reported Issue Management Queue -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-amber-500"></i> Citizen Reports Queue
+                        </h3>
+                        <span id="ticket-count-badge" class="bg-slate-100 text-slate-700 text-xs px-2.5 py-1 rounded-full font-bold">3 Pending</span>
+                    </div>
+
+                    <div id="admin-tickets-container" class="space-y-3 max-h-[320px] overflow-y-auto pr-1 custom-scrollbar">
+                        <!-- Dynamic Ticket Cards -->
+                    </div>
+                </div>
+
+                <!-- Environmental Analytics & CO2 Saved Chart -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-emerald-600"></i> Waste & Carbon Offset Analytics
+                        </h3>
+                        <span class="text-xs text-slate-400">Past 7 Days</span>
+                    </div>
+
+                    <!-- Canvas Chart -->
+                    <div class="h-64 relative">
+                        <canvas id="analyticsChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 text-slate-400 text-xs py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-leaf text-emerald-400 text-base"></i>
+                <span class="text-slate-200 font-semibold">EcoClean Smart City Network</span>
+                <span>— Municipal Sanitation Platform</span>
+            </div>
+            <p>© 2026 EcoClean Systems Inc. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // ==========================================
+        // INITIAL MOCK STATE
+        // ==========================================
+        let appState = {
+            userPoints: 1450,
+            userStreak: 12,
+            activeTabCitizen: 'schedule',
+            selectedCoords: { lat: 37.7749, lng: -122.4194 },
+            uploadedPhoto: null,
+            pickups: [
+                { id: 'PK-9041', type: 'Recyclables', date: '2026-11-02', time: '08:00 AM - 11:00 AM', status: 'Scheduled' },
+                { id: 'PK-8812', type: 'E-Waste', date: '2026-10-28', time: '02:00 PM - 05:00 PM', status: 'Completed' }
+            ],
+            tickets: [
+                { id: 'TK-101', type: 'Overfilled Public Bin', location: 'Sector 4, Main Plaza', urgency: 'High', status: 'Pending', time: '10 mins ago' },
+                { id: 'TK-102', type: 'Illegal Waste Dumping', location: 'Oak Avenue Alleyway', urgency: 'Medium', status: 'In Progress', time: '1 hour ago' },
+                { id: 'TK-103', type: 'Damaged Smart Bin Sensor', location: 'Central Park West', urgency: 'Low', status: 'Resolved', time: 'Yesterday' }
+            ],
+            bins: [
+                { id: 'BIN-101', name: 'Downtown Plaza A', fill: 88, status: 'Critical', category: 'General' },
+                { id: 'BIN-102', name: 'Metro Station North', fill: 92, status: 'Critical', category: 'Recycling' },
+                { id: 'BIN-103', name: 'Central Park Entrance', fill: 45, status: 'Normal', category: 'Organic' },
+                { id: 'BIN-104', name: 'Oak Street & 5th Ave', fill: 65, status: 'Warning', category: 'General' },
+                { id: 'BIN-105', name: 'Tech Hub Quad', fill: 30, status: 'Normal', category: 'E-Waste' },
+                { id: 'BIN-106', name: 'Riverfront Walkway', fill: 78, status: 'Warning', category: 'Recycling' },
+                { id: 'BIN-107', name: 'City Hall Courtyard', fill: 15, status: 'Normal', category: 'Organic' },
+                { id: 'BIN-108', name: 'Commercial Strip B', fill: 85, status: 'Critical', category: 'General' }
+            ],
+            aiKnowledgeBase: [
+                { keywords: ['pizza', 'box', 'greasy'], name: 'Soiled Pizza Box', category: 'Compost / Organic', color: 'bg-amber-600', icon: 'fa-seedling', instruction: 'If clean/dry, put in paper recycling. If heavily stained with oil or cheese, dispose in organic waste or compost.' },
+                { keywords: ['bottle', 'plastic', 'soda'], name: 'Plastic Beverage Bottle', category: 'Recyclable Plastic', color: 'bg-emerald-600', icon: 'fa-arrows-spin', instruction: 'Rinse liquid remnants, crush container to save space, and place in yellow recycling bin.' },
+                { keywords: ['battery', 'aa', 'lithium', 'phone'], name: 'Batteries & Cell Electronics', category: 'Hazardous E-Waste', color: 'bg-blue-600', icon: 'fa-laptop', instruction: 'DO NOT throw in general bins! Fire risk. Schedule e-waste home pickup or drop at municipal battery collection points.' },
+                { keywords: ['glass', 'mirror', 'broken'], name: 'Broken Mirror or Window Glass', category: 'General Non-Recyclable', color: 'bg-slate-600', icon: 'fa-trash', instruction: 'Wrap safely in newspaper or cardboard to prevent worker injuries and place in general refuse bin.' }
+            ]
+        };
+
+        let analyticsChartInstance = null;
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.onload = function() {
+            renderPickupHistory();
+            renderBinsGrid('all');
+            renderAdminTickets();
+            initAnalyticsChart();
+            
+            // Set minimum date selector to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('pickup-date').value = today;
+            document.getElementById('pickup-date').min = today;
+        };
+
+        // ==========================================
+        // VIEW SWITCHING (CITIZEN VS ADMIN)
+        // ==========================================
+        function switchMode(mode) {
+            const citizenView = document.getElementById('citizen-view');
+            const adminView = document.getElementById('admin-view');
+            const btnCitizen = document.getElementById('btn-citizen-mode');
+            const btnAdmin = document.getElementById('btn-admin-mode');
+
+            if (mode === 'citizen') {
+                citizenView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                
+                btnCitizen.className = "px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 bg-emerald-500 text-white shadow";
+                btnAdmin.className = "px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 text-slate-300 hover:text-white";
+            } else {
+                citizenView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+
+                btnAdmin.className = "px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 bg-emerald-500 text-white shadow";
+                btnCitizen.className = "px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 text-slate-300 hover:text-white";
+
+                // Re-render chart on tab reveal to prevent size glitches
+                if(analyticsChartInstance) {
+                    analyticsChartInstance.resize();
+                }
+            }
+        }
+
+        function switchCitizenTab(tab) {
+            appState.activeTabCitizen = tab;
+            const tabs = ['schedule', 'report', 'rewards', 'ai-assistant'];
+            
+            tabs.forEach(t => {
+                const tabBtn = document.getElementById(`tab-${t}`);
+                const tabContent = document.getElementById(`citizen-tab-${t}`);
+                
+                if (t === tab) {
+                    tabBtn.classList.add('tab-active');
+                    tabBtn.classList.remove('text-slate-500');
+                    tabContent.classList.remove('hidden');
+                } else {
+                    tabBtn.classList.remove('tab-active');
+                    tabBtn.classList.add('text-slate-500');
+                    tabContent.classList.add('hidden');
+                }
+            });
+        }
+
+        // ==========================================
+        // TOAST NOTIFICATIONS SYSTEM
+        // ==========================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-slate-900 border-emerald-500' : 'bg-slate-900 border-amber-500';
+            const icon = type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-triangle-exclamation text-amber-400';
+
+            toast.className = `${bgColor} text-white p-4 rounded-xl shadow-xl border-l-4 flex items-start gap-3 pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0 text-xs font-medium`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} text-base shrink-0 mt-0.5"></i>
+                <div class="flex-grow">${message}</div>
+                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // ==========================================
+        // CITIZEN: PICKUP SCHEDULER
+        // ==========================================
+        function handleScheduleSubmit(event) {
+            event.preventDefault();
+            const wasteType = document.querySelector('input[name="wasteType"]:checked').value;
+            const date = document.getElementById('pickup-date').value;
+            const time = document.getElementById('pickup-time').value;
+
+            const newPickup = {
+                id: `PK-${Math.floor(1000 + Math.random() * 9000)}`,
+                type: wasteType,
+                date: date,
+                time: time,
+                status: 'Scheduled'
+            };
+
+            appState.pickups.unshift(newPickup);
+            addPoints(50);
+            renderPickupHistory();
+            showToast(`Pickup scheduled for ${wasteType} on ${date}! +50 Eco-Points earned.`);
+            event.target.reset();
+        }
+
+        function renderPickupHistory() {
+            const container = document.getElementById('pickup-history-list');
+            container.innerHTML = '';
+
+            appState.pickups.forEach(p => {
+                const card = document.createElement('div');
+                const isScheduled = p.status === 'Scheduled';
+                const statusBg = isScheduled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600';
+
+                card.className = "p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs";
+                card.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="font-bold text-slate-800 flex items-center gap-2">
+                            <span>${p.type} Pickup</span>
+                            <span class="text-[10px] font-normal px-2 py-0.5 rounded-full ${statusBg}">${p.status}</span>
+                        </div>
+                        <div class="text-slate-500 text-[11px]"><i class="fa-regular fa-calendar"></i> ${p.date} • ${p.time}</div>
+                    </div>
+                    <span class="text-xs font-mono font-bold text-slate-400">${p.id}</span>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // CITIZEN: MAP PIN & ISSUE REPORTING
+        // ==========================================
+        function handleMapClick(e) {
+            const map = document.getElementById('map-picker');
+            const rect = map.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const pin = document.getElementById('interactive-pin');
+            pin.style.left = `${x}px`;
+            pin.style.top = `${y}px`;
+
+            // Calculate simulated GPS coordinates based on click position
+            const simulatedLat = (37.7700 + (y / 10000)).toFixed(4);
+            const simulatedLng = (-122.4100 - (x / 10000)).toFixed(4);
+            
+            appState.selectedCoords = { lat: simulatedLat, lng: simulatedLng };
+            document.getElementById('pin-coords').textContent = `Lat ${simulatedLat}, Lng ${simulatedLng}`;
+        }
+
+        function previewUploadedPhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('photo-upload-placeholder').classList.add('hidden');
+                    const previewContainer = document.getElementById('photo-preview-container');
+                    const previewImg = document.getElementById('photo-preview-img');
+                    previewImg.src = e.target.result;
+                    previewContainer.classList.remove('hidden');
+                    appState.uploadedPhoto = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleReportSubmit(e) {
+            e.preventDefault();
+            const type = document.getElementById('issue-type').value;
+            const severity = document.getElementById('issue-severity').value;
+            const desc = document.getElementById('issue-description').value;
+
+            const newTicket = {
+                id: `TK-${Math.floor(100 + Math.random() * 900)}`,
+                type: type,
+                location: `Coords (${appState.selectedCoords.lat}, ${appState.selectedCoords.lng})`,
+                urgency: severity,
+                status: 'Pending',
+                time: 'Just now'
+            };
+
+            appState.tickets.unshift(newTicket);
+            addPoints(30);
+            renderAdminTickets();
+            showToast(`Sanitation ticket ${newTicket.id} submitted successfully! +30 Eco-Points earned.`);
+            e.target.reset();
+            
+            // Reset photo preview
+            document.getElementById('photo-upload-placeholder').classList.remove('hidden');
+            document.getElementById('photo-preview-container').classList.add('hidden');
+        }
+
+        // ==========================================
+        // CITIZEN: REWARDS & POINTS
+        // ==========================================
+        function addPoints(amount) {
+            appState.userPoints += amount;
+            document.getElementById('user-points').textContent = appState.userPoints.toLocaleString();
+            document.getElementById('rewards-card-points').textContent = `${appState.userPoints.toLocaleString()} pts`;
+        }
+
+        function redeemReward(name, cost) {
+            if (appState.userPoints >= cost) {
+                appState.userPoints -= cost;
+                document.getElementById('user-points').textContent = appState.userPoints.toLocaleString();
+                document.getElementById('rewards-card-points').textContent = `${appState.userPoints.toLocaleString()} pts`;
+                showToast(`Successfully redeemed '${name}' voucher! Code: ECO-${Math.floor(10000 + Math.random()*90000)}`);
+            } else {
+                showToast(`Insufficient Eco-Points for this reward. Keep recycling!`, 'warning');
+            }
+        }
+
+        // ==========================================
+        // CITIZEN: AI SORTING ASSISTANT
+        // ==========================================
+        function fillAISearch(term) {
+            document.getElementById('ai-search-input').value = term;
+            triggerAISearch();
+        }
+
+        function handleAISearch(e) {
+            if (e.key === 'Enter') {
+                triggerAISearch();
+            }
+        }
+
+        function triggerAISearch() {
+            const query = document.getElementById('ai-search-input').value.toLowerCase().trim();
+            if (!query) return;
+
+            const resultCard = document.getElementById('ai-result-card');
+            
+            // Find best matching item in mock AI knowledge base
+            const match = appState.aiKnowledgeBase.find(item => 
+                item.keywords.some(k => query.includes(k)) || item.name.toLowerCase().includes(query)
+            );
+
+            resultCard.classList.remove('hidden');
+
+            if (match) {
+                document.getElementById('ai-result-category').textContent = match.category;
+                document.getElementById('ai-result-title').textContent = match.name;
+                document.getElementById('ai-result-instruction').textContent = match.instruction;
+                document.getElementById('ai-result-icon').className = `fa-solid ${match.icon}`;
+                document.getElementById('ai-result-icon-bg').className = `p-3.5 rounded-xl text-white text-2xl shrink-0 ${match.color}`;
+            } else {
+                document.getElementById('ai-result-category').textContent = 'General Waste Guidance';
+                document.getElementById('ai-result-title').textContent = query.charAt(0).toUpperCase() + query.slice(1);
+                document.getElementById('ai-result-instruction').textContent = 'Check local municipal guidelines. Rinse any containers before placing into mixed recycling, or dispose safely if contaminated.';
+                document.getElementById('ai-result-icon').className = 'fa-solid fa-circle-question';
+                document.getElementById('ai-result-icon-bg').className = 'p-3.5 rounded-xl text-white text-2xl shrink-0 bg-slate-700';
+            }
+        }
+
+        // ==========================================
+        // ADMIN: IOT BIN TELEMETRY MONITORING
+        // ==========================================
+        function renderBinsGrid(filter = 'all') {
+            const container = document.getElementById('bins-grid-container');
+            container.innerHTML = '';
+
+            let filtered = appState.bins;
+            if (filter === 'critical') filtered = appState.bins.filter(b => b.fill >= 80);
+            if (filter === 'warning') filtered = appState.bins.filter(b => b.fill >= 50 && b.fill < 80);
+
+            filtered.forEach(bin => {
+                let badgeColor = 'bg-emerald-500';
+                let alertPulse = '';
+                if (bin.fill >= 80) { badgeColor = 'bg-red-500'; alertPulse = 'pulse-red border-red-300'; }
+                else if (bin.fill >= 50) { badgeColor = 'bg-amber-500'; }
+
+                const card = document.createElement('div');
+                card.className = `p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative overflow-hidden ${alertPulse}`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-800 truncate">${bin.name}</span>
+                        <span class="text-[10px] text-slate-400 font-mono">${bin.id}</span>
+                    </div>
+                    <div class="flex items-end justify-between">
+                        <span class="text-2xl font-extrabold text-slate-900">${bin.fill}%</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 text-white rounded ${badgeColor}">${bin.category}</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                        <div class="${badgeColor} h-full transition-all duration-500" style="width: ${bin.fill}%"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Update Critical Stat Badge
+            const criticalCount = appState.bins.filter(b => b.fill >= 80).length;
+            document.getElementById('stat-critical-bins').textContent = `${criticalCount} Critical`;
+        }
+
+        function filterBins(filterType) {
+            ['all', 'critical', 'warning'].forEach(f => {
+                const btn = document.getElementById(`bin-filter-${f}`);
+                if (f === filterType) {
+                    btn.className = "px-2.5 py-1 rounded-md font-medium bg-white text-slate-800 shadow-sm";
+                } else {
+                    btn.className = "px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900";
+                }
+            });
+            renderBinsGrid(filterType);
+        }
+
+        // ==========================================
+        // ADMIN: ROUTE AI OPTIMIZATION & DISPATCH
+        // ==========================================
+        function runAIRouteOptimization() {
+            const criticalBins = appState.bins.filter(b => b.fill >= 80);
+            document.getElementById('route-stops-count').textContent = `${criticalBins.length} High-Fill Bins`;
+            showToast(`AI calculated optimal route prioritizing ${criticalBins.length} critical bins!`, 'success');
+        }
+
+        function dispatchCollectionTruck() {
+            const driver = document.getElementById('truck-driver-select').value;
+            // Empty critical bins simulated
+            appState.bins.forEach(b => {
+                if(b.fill >= 80) b.fill = Math.floor(Math.random() * 20) + 10;
+            });
+
+            renderBinsGrid('all');
+            showToast(`Fleet dispatched to ${driver}! Critical bins cleared in simulation system.`);
+        }
+
+        // ==========================================
+        // ADMIN: TICKET QUEUE MANAGEMENT
+        // ==========================================
+        function renderAdminTickets() {
+            const container = document.getElementById('admin-tickets-container');
+            container.innerHTML = '';
+
+            appState.tickets.forEach(ticket => {
+                let urgencyBadge = 'bg-slate-100 text-slate-700';
+                if (ticket.urgency === 'High') urgencyBadge = 'bg-red-100 text-red-700 font-bold';
+                if (ticket.urgency === 'Medium') urgencyBadge = 'bg-amber-100 text-amber-700';
+
+                const card = document.createElement('div');
+                card.className = "p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs gap-3";
+                card.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-slate-800">${ticket.type}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded ${urgencyBadge}">${ticket.urgency}</span>
+                        </div>
+                        <p class="text-slate-500 text-[11px]"><i class="fa-solid fa-location-dot"></i> ${ticket.location} • ${ticket.time}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        ${ticket.status !== 'Resolved' ? 
+                            `<button onclick="resolveTicket('${ticket.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg font-medium transition text-[11px]">
+                                Resolve
+                            </button>` : 
+                            `<span class="text-emerald-600 font-bold text-[11px]"><i class="fa-solid fa-check"></i> Fixed</span>`
+                        }
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            const pendingCount = appState.tickets.filter(t => t.status !== 'Resolved').length;
+            document.getElementById('ticket-count-badge').textContent = `${pendingCount} Active`;
+        }
+
+        function resolveTicket(ticketId) {
+            const ticket = appState.tickets.find(t => t.id === ticketId);
+            if (ticket) {
+                ticket.status = 'Resolved';
+                renderAdminTickets();
+                showToast(`Ticket ${ticketId} marked as Resolved! Driver notified.`);
+            }
+        }
+
+        // ==========================================
+        // ADMIN: CHART.JS ANALYTICS INTEGRATION
+        // ==========================================
+        function initAnalyticsChart() {
+            const ctx = document.getElementById('analyticsChart').getContext('2d');
+            
+            analyticsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [
+                        {
+                            label: 'Collected Waste (Tons)',
+                            data: [12.4, 14.1, 11.8, 15.2, 18.0, 22.1, 19.4],
+                            backgroundColor: '#10b981',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Recycled Portion (Tons)',
+                            data: [8.2, 9.5, 7.8, 10.4, 12.6, 15.2, 13.8],
+                            backgroundColor: '#14b8a6',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { size: 11, family: 'Inter' } }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { grid: { color: '#f1f5f9' }, beginAtZero: true }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
